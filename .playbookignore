@@ -1,0 +1,20 @@
+# Dependency + package manager artifacts
+node_modules/
+
+# Child repos, runtime state, scratch and recovery material (untracked or non-authoritative here)
+/repos/
+/runtime/
+/tmp/
+/worktrees/
+/recovery-snapshots/
+/output/
+/archive/
+/secrets/
+
+# Tool/runtime caches and transient state
+.playbook/
+.playwright-mcp/
+.cache/
+
+# VCS internals
+.git/
