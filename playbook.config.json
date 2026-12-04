@@ -24,8 +24,7 @@
           "inputs": [
             "docs/registry/ATLAS-FULL-SYSTEM-REEVALUATION-LANES.json",
             "docs/atlas-book/02-lanes-and-markers.md",
-            "docs/registry/ATLAS-RUNTIME-PLACEMENT-REGISTRY.v1.json",
-            "ops/atlas/project_board_owner_export.py"
+            "docs/registry/ATLAS-RUNTIME-PLACEMENT-REGISTRY.v1.json"
           ],
           "outputs": [
             "docs/registry/project-board-owner-exports/atlas.project-board.owner-export.v1.json",

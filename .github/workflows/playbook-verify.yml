@@ -42,3 +42,23 @@ jobs:
         # so the CLI installed by the previous step is passed explicitly through PLAYBOOK_BIN.
         run: |
           PLAYBOOK_BIN="$PWD/.playbook/runtime/node_modules/.bin/playbook" node ops/scripts/playbook/playbook-runtime.mjs verify
+
+  owner-export-check:
+    # Independent of the Playbook rule on purpose: generatedFilesInSync only proves that SOME output file
+    # changed when a data input changed. This step proves the committed owner exports are byte-identical to
+    # a fresh regeneration (source_revision, cards, everything), including after an exporter script edit.
+    # No path filter and no continue-on-error, so it cannot pass vacuously.
+    name: Owner exports match regeneration
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check project-board owner exports
+        run: python ops/atlas/project_board_owner_export.py --check

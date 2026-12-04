@@ -10,9 +10,9 @@ Latest dated state: see [2026-11-14 closeout](01-current-state.md#2026-11-14-clo
 |---|---|---|
 | Fitness product and shared Supabase account/handoff | **CORE NOW** | [Fitness repo](https://github.com/fawxzzy/fawxzzy-fitness); existing protected Supabase owner for account and migration effects |
 | ATLAS coordination, exact task/result delivery, and minimal Book navigation | **CORE NOW** | [Root rules](../../AGENTS.md), [stack map](../../stack.yaml), local master revision 69 |
-| Playbook's demonstrated Fitness caller | **CORE NOW**, limited to evidenced value | [Playbook repo](https://github.com/fawxzzy/playbook) |
+| Playbook: Fitness/Web/Mazer callers; ATLAS adopted via playbook.config.json + Playbook Verify CI (2026-12-03) | **CORE NOW** | [Playbook repo](https://github.com/fawxzzy/playbook), [ATLAS adoption note](../playbook-notes/2026-12-03-playbook-adoption.md) |
 | `_stack` Fitness deploy wrappers and identity preflight | **KEEP FROZEN** in master revision 69; preserve optional wrapper and identity preflight | [_stack repo](https://github.com/fawxzzy/_stack); activation needs a current owner need and exact preflight |
-| Foundation, Lifeline, Mazer features, Registry expansion, usage pacing expansion (Playbook expansion: freeze LIFTED 2026-12-03 by Zac, scope ATLAS adoption, Playbook engine changes and Claude-side wiring; a Playbook release, tag or publish and any rule that blocks or edits still need his yes) | **KEEP FROZEN** (Playbook expansion excepted) | Preserve current owners and receipts; reopen on a concrete Fitness dependency |
+| Foundation, Lifeline, Mazer features, Registry expansion, usage pacing expansion (Playbook expansion: freeze LIFTED fully 2026-12-03 by Zac ("lift it fully lets get this things built out man"); a Playbook release, tag or publish and any rule that blocks or edits still need his yes) | **KEEP FROZEN** (Playbook expansion excepted) | Preserve current owners and receipts; reopen on a concrete Fitness dependency |
 | Standalone Cortex and future research | **TODO LATER** | No current Fitness acceptance dependency established |
 | Completed historical helpers and stale board claims | **ARCHIVE / RETIRE only after exact owner and retention check** | No deletion or task archive follows from this map |
 
