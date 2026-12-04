@@ -377,3 +377,6 @@ test-results/
 !/ops/atlas/vercel_project_registry.py
 !/ops/atlas/workflow_recovery.py
 !/ops/atlas/workstation_resource_snapshot.ps1
+
+# Playbook runtime state (generated; never committed)
+.playbook/

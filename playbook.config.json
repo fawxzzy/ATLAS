@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "runtime": {
+    "stateRoot": ".playbook"
+  },
+  "analyze": {
+    "detectors": []
+  },
+  "verify": {
+    "policy": {
+      "rules": []
+    },
+    "local": {
+      "enabled": false,
+      "scriptName": "verify:local",
+      "fallbackScriptName": null,
+      "command": null
+    },
+    "rules": {
+      "requireNotesOnChanges": [],
+      "migrationsAppendOnly": [],
+      "generatedFilesInSync": [
+        {
+          "inputs": [
+            "docs/registry/ATLAS-FULL-SYSTEM-REEVALUATION-LANES.json",
+            "docs/atlas-book/02-lanes-and-markers.md",
+            "docs/registry/ATLAS-RUNTIME-PLACEMENT-REGISTRY.v1.json",
+            "ops/atlas/project_board_owner_export.py"
+          ],
+          "outputs": [
+            "docs/registry/project-board-owner-exports/atlas.project-board.owner-export.v1.json",
+            "docs/registry/project-board-owner-exports/cortex.project-board.owner-export.v1.json"
+          ],
+          "regenerate": "python ops/atlas/project_board_owner_export.py"
+        }
+      ],
+      "requireTestRegistration": []
+    }
+  }
+}
