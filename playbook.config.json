@@ -3,6 +3,17 @@
   "runtime": {
     "stateRoot": ".playbook"
   },
+  "index": {
+    "moduleRoots": [
+      "apps/*",
+      "ops/*",
+      "packages/atlas-contracts",
+      "schemas"
+    ],
+    "testRoots": [
+      "tests"
+    ]
+  },
   "analyze": {
     "detectors": []
   },
