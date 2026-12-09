@@ -1,9 +1,11 @@
 name: Playbook Verify
 
 # Separate from every other ATLAS workflow on purpose: no path filter, so the check reports on every
-# pull request and can be made required later (a ruleset change is a separate, owner-run step).
+# pull request. Both jobs are required checks in the `main-governance` ruleset, which matches them by
+# JOB NAME: renaming a job here needs the ruleset changed in the same step, or every pull request blocks.
+# That is why the job name carries no version: a re-pin changes only the two env values below.
 # Pattern copied from fawxzzy-fitness (scripts/playbook-runtime.mjs + the ci.yml env): the Playbook CLI
-# is installed from the released v0.76.0 tarball and refused unless its SHA-256 matches.
+# is installed from the released tarball named below and refused unless its SHA-256 matches.
 
 on:
   pull_request:
@@ -16,12 +18,12 @@ permissions:
 
 jobs:
   playbook-verify:
-    name: Playbook verify (v0.76.0)
+    name: Playbook verify (pinned)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      PLAYBOOK_OFFICIAL_FALLBACK_SPEC: https://github.com/fawxzzy/playbook/releases/download/v0.76.0/playbook-cli-0.76.0.tgz
-      PLAYBOOK_OFFICIAL_FALLBACK_SHA256: 185eb597d90a485000bea02fc5c7e58171e97cd7ee4308dac2da8b522f963a81
+      PLAYBOOK_OFFICIAL_FALLBACK_SPEC: https://github.com/fawxzzy/playbook/releases/download/v0.79.0/playbook-cli-0.79.0.tgz
+      PLAYBOOK_OFFICIAL_FALLBACK_SHA256: 4d3175c62550c6e4a2b16512fc3a924faf559a08e3bcb20416ea5272f9587c92
     steps:
       - name: Check out source
         uses: actions/checkout@v4
