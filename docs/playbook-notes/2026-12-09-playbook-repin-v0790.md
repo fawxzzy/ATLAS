@@ -31,7 +31,7 @@
 ## Evidence
 - Tarball: 1493286 bytes, SHA-256 verified by the bridge during `--install-official-fallback` into an empty folder; the installed CLI prints `0.79.0`.
 - `verify --json` through the bridge with `PLAYBOOK_BIN`, as the workflow runs it, on this branch: exit 0, `ok: true`, 0 findings.
-- Negative check on a throwaway commit (an input of the owner-export rule changed, outputs not regenerated): see the pull request description for the result.
+- Negative check on a throwaway local commit, never pushed (an input of the owner-export rule changed, outputs not regenerated): `verify --json` exit 3, `ok: false`, one `generatedFilesInSync` finding. The same edit left uncommitted passed (exit 0), which is the failure mode above.
 
 ## Status
 - ON once merged: the required check runs the v0.79.0 engine.
