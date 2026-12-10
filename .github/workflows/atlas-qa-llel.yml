@@ -88,7 +88,8 @@ permissions:
 jobs:
   atlas-qa-llel:
     if: github.event_name != 'push' && !(github.event_name == 'workflow_dispatch' && inputs.dispatch_scope == 'release_refresh')
-    runs-on: ubuntu-latest
+    # Pinned: floating ubuntu-latest (ubuntu-26.04) can fail playwright install --with-deps in apt.
+    runs-on: ubuntu-24.04
     env:
       QA_MODE: ${{ github.event_name == 'pull_request' && 'dry-run' || inputs.mode }}
       QA_SCENARIO: ${{ github.event_name == 'pull_request' && 'fitness.progression-pr-smoke' || inputs.scenario }}

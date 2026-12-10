@@ -4995,6 +4995,13 @@ if (isBrowserStackSocketFailure(new Error('strict mode violation'))) {
             bootstrap_release_repos(root=root, repo_ids=["playbook"])
         self.assertIn("dirty", str(exc.exception))
 
+    def test_workflows_installing_playwright_browsers_do_not_float_on_ubuntu_latest(self) -> None:
+        for path in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+            data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            for name, job in (data.get("jobs") or {}).items():
+                if "playwright install" in json.dumps(job):
+                    self.assertNotEqual(job.get("runs-on"), "ubuntu-latest", f"{path.name}:{name}")
+
     def test_atlas_qa_workflow_uses_canonical_release_repo_paths(self) -> None:
         workflow = (ROOT / ".github" / "workflows" / "atlas-qa-llel.yml").read_text(encoding="utf-8")
         self.assertIn("working-directory: repos/playbook", workflow)
