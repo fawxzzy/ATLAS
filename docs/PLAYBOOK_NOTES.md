@@ -1,5 +1,7 @@
 # Playbook Notes
 
+> History only (Codex-era diary, last entry 2026-06-19). Current Playbook state: [PLAYBOOK_SPEC.md](PLAYBOOK_SPEC.md) (2026-12-28).
+
 # 2026-06-19 - Capture, retrieval, and promotion seams should preserve doctrine pairing directly
 
 - Rule: `Capture Retrieval And Promotion Seams Should Preserve Doctrine Pairing Directly`.

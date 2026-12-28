@@ -1,5 +1,7 @@
 # ATLAS Root Rules
 
+> Playbook work: read `docs/PLAYBOOK_SPEC.md` first (single source of truth for Playbook purpose, pieces, build order and build log).
+
 Scope
 - Applies to sessions launched from the ATLAS root.
 - This file governs stack-wide work at the ATLAS root.
