@@ -37,7 +37,7 @@ Show a working, measured loop (data in, pattern found, change made, result check
 | Re-read every existing source once (idempotent) | `node ~/.claude/scripts/work-events.mjs backfill [--gh]` | Claude |
 | Judge every tier-1 reminder (writes `loop-result` rows, never edits the reminder store) | `node ~/.claude/scripts/work-events.mjs judge [--dry]` | Claude |
 | The session-brief line | `node ~/.claude/scripts/work-events.mjs brief [--repo R]` | Claude |
-| Same engine from the product (source 0.88.0, unreleased) | `playbook patterns [--events F] [--days 60] [--repo R] [--now ISO] [--judge] [--json]` | Playbook |
+| Same engine from the product (source 0.88.x, unreleased) | `playbook patterns [--events F] [--days 60] [--repo R] [--now ISO] [--judge] [--json]` | Playbook |
 | Repo gate | the repo's pinned `playbook verify` (each repo's bridge script) | Playbook |
 | Join a repo (source 0.87.0+, unreleased) | `playbook join [--write | --check] [--json]` | Playbook |
 
@@ -88,10 +88,10 @@ Boundary rules kept: no silent Playbook promotion; a Playbook plan never becomes
 | Repo | Pin | Evidence | Wiring | Gaps |
 |---|---|---|---|---|
 | ATLAS | v0.86.0, SHA-256 `150036fc2e01...0f155d` | `.github/workflows/playbook-verify.yml` on `origin/main` 2c6ee26d (#245) | Required job "Playbook verify (pinned)" + "Owner exports match regeneration"; rule `generatedFilesInSync` for owner exports | No agent-entry block, no harness (none needed: no UI) |
-| Mazer | v0.86.0 | Re-pin PR #956 merged 2026-12-28 (title; pin file not re-read) | Bridge script + pinned tarball + `playbook:verify` + one blocking CI job; Claude-side local gates blocking at merge since 2026-12-27 | Emulation harness not built; one failing check on #953 (ledger, UNVERIFIED now) |
+| Mazer | v0.86.0 | Re-pin PR #956 merged 2026-12-28 (title; pin file not re-read) | Bridge script + pinned tarball + `playbook:verify` + one blocking CI job; Claude-side local gates blocking at merge since 2026-12-27 | Emulation harness not built |
 | Fitness | v0.86.0 | Re-pin PR #336 merged 2026-12-28 (title) | Primary pilot: `scripts/playbook-runtime.mjs` + CI job | No emulation harness |
 | FawxzzyWeb | v0.86.0 | Re-pin PR #272 merged 2026-12-28 (title) | Bridge + pinned tarball; board owner-only | No harness; verify step in `ci.yml` flagged missing by the 12-28 audit (UNVERIFIED) |
-| Playbook itself | source 0.88.0 (unreleased) | `packages/cli/package.json` on `origin/main` 5a05cbcb | CI `ci`, `verify`, `demo-validate`, `security-program`, `ci-windows` (all required, ruleset `main-governance`); dogfoods `join` in open PR #111 | Not in the Claude-side PR-gate repo set (owner decision) |
+| Playbook itself | source 0.88.1 (unreleased) | `packages/cli/package.json` on `origin/main` eda4d5ee (#111) | CI `ci`, `verify`, `demo-validate`, `security-program`, `ci-windows` (all required, ruleset `main-governance` 27286520, read live 2026-12-28); dogfoods `join` since #111 | Not in the Claude-side PR-gate repo set (owner decision) |
 
 ### 3.2 What each repo feeds the engine
 Every repo id above (`mazer`, `fitness`, `web`, `atlas`, `playbook`, plus `global`) already has rows in the work-event log: mazer 469, fitness 364, playbook 279, global 200, web 174, atlas 157 (1,643 rows on 2026-12-28).
@@ -125,13 +125,13 @@ Status: built+used / built+unused / not built. Decision: keep / cut / build next
 | 7 | CI-red feed (`pr-watch.mjs` ci-first-red rows, `pr-gate stats` "Gate vs CI", `ci-red-backfill.mjs`) | value audit s5 | built+used | keep | First reading 2026-12-28: 12 catches, 1 CI red, 1 CI green, 10 no data |
 | 8 | `work-event.v1` contract | PATTERN_ENGINE.md (#109) | built+used | keep | Claude-side log rows all carry `schema: work-event.v1` |
 | 9 | Claude-side work-event writer + `patterns` / `judge` / `brief` | `~/.claude/scripts/work-events.mjs` | built+used | keep | 1,643 rows, 10 input sources + `loop`, 6 repo ids |
-| 10 | Playbook CLI `playbook patterns [--judge]` | PATTERN_ENGINE.md (#109) | built+unused | build next (release, then one engine) | Source 0.88.0 only; no consumer pin includes it |
+| 10 | Playbook CLI `playbook patterns [--judge]` | PATTERN_ENGINE.md (#109) | built+unused | build next (release, then one engine) | Source 0.88.x only; no consumer pin includes it |
 | 11 | Session-brief pattern line | `~/.claude/boot.js` | built+used | keep | Boot brief shows top 3 classes per repo |
 | 12 | Tier-1 auto-pattern reminders + judge | `reminders.cjs` | built+used | keep | 3 `loop-result` rows, 1 baseline row |
 | 13 | `topPatternsForBrief` into agent briefs | PATTERN_ENGINE.md | built+unused | build next | Not referenced by lane-worker or brief templates |
 | 14 | `pr-merged` / `pr-opened` rows | PATTERN_ENGINE.md | not built | build next | 0 rows of either kind in the log |
 | 15 | Review findings as work events (`reviewer-agent` source) | `agents/reviewer.md` | built+unused | build next (make it fire) | 0 rows from that source |
-| 16 | `playbook join` + `requireAgentEntry` | AGENT_ENTRY.md, commands/join.md (#108) | built+unused | build next (release + consumer join) | Source 0.87.0+; dogfood in open #111 |
+| 16 | `playbook join` + `requireAgentEntry` | AGENT_ENTRY.md, commands/join.md (#108) | built+unused | build next (release + consumer join) | Source 0.87.0+; dogfooded in the Playbook repo by #111 (merged); no consumer pin includes it |
 | 17 | `requireEmulationHarness` (7 device categories) | #105, v0.85.0 | built+unused | build next (Mazer first) | 0 repos opted in |
 | 18 | `emulation-receipt.v1` + `requireReceipt` + writer | #106, v0.86.0 | built+unused | build next | No harness exists in any consumer |
 | 19 | Mazer / Fitness / Web emulation harnesses | ledger 2026-12-28 (standing rule) | not built | build next (Mazer first) | Ledger "Mazer harness is not built; Fitness and Web have none" |
@@ -153,7 +153,7 @@ Status: built+used / built+unused / not built. Decision: keep / cut / build next
 | 35 | Hosted/paid product, revenue plan | BUSINESS_STRATEGY | not built | cut | Archived by #107 (2026-12-28) |
 | 36 | Convergence scan, pack import, Supabase observation adapter | Restart roadmap 2026-05-03 | not built | cut | Superseded by this spec |
 | 37 | Third-party pack ingest (meaning b) | PLAYBOOK-INGEST-PIPELINE | built+unused | keep frozen | Only a synthetic demo pack |
-| 38 | `ci-windows` required check | ledger decision 2026-12-28 | built+used | keep | Live ruleset `main-governance` requires it (read 2026-12-28) |
+| 38 | `ci-windows` required check | ledger decision 2026-12-28 | built+used | keep | Live ruleset `main-governance` (27286520) requires it (read 2026-12-28); see section 8 for the conflict with the recorded 3-more-clean-PRs decision |
 | 39 | Repo index / self-graph | 12-24 review gaps 2-3 | built+unused | cut unless #20 is kept | Boot brief: "repo index: missing" |
 
 ### 4.2 Design calls
@@ -168,7 +168,7 @@ One PR each, merged only when every required check is green on the exact head. H
 | # | Step | Repo | Acceptance check | Hard stop |
 |---|---|---|---|---|
 | 1 | This spec + pointers in `AGENTS.md` and the two conflicting docs | ATLAS | Playbook verify (pinned) + owner-export check green | - |
-| 2 | Land #111 (BOM-safe config, join dogfood, `pnpm check:all`) | playbook | All 5 required checks green on the exact head, incl. `ci-windows` | - |
+| 2 | DONE: #111 merged 2026-12-28 (eda4d5ee): BOM-safe config, join dogfood, `pnpm check:all` | playbook | All 5 required checks green on the exact head, incl. `ci-windows` | - |
 | 3 | Release v0.88.x (join + patterns + #111) as one batch | playbook | Release asset + SHA-256 published; `playbook patterns --help` works from the tarball | Release yes |
 | 4 | Re-pin the 4 consumers to that release and run `playbook join --write` (one PR per repo) | ATLAS, Mazer, Fitness, Web | Consumer CI green; `playbook join --check` exits 0 | - |
 | 5 | One engine: shared fixture parity test, then the Claude side calls `playbook patterns --json` | playbook + Claude side | Same fixture gives identical clusters and judge output in both | - |
@@ -217,20 +217,20 @@ Newest last. Only verified facts; times are UTC.
 | 2026-12-28 | Claude-side log: 1,643 rows; sources gh-run-fail 859, session-signal 199, ledger 180, playbook-note 125, ci-cause 104, pr-gate 85, closeout-lesson 40, fix-commit 29, memory-feedback 10, kit-doc 8, loop 4 | `work-events.jsonl` read |
 | 2026-12-28 | First measured loop results: `auto-mazer-test-failure` **renew** (0.082 -> 0.055 per PR, -33%); `auto-web-test-failure` expire (+163%); `auto-signal-sleep-polling` expire (+654%); baseline set for `auto-pattern-shell-quoting-windows` (0.030 per PR) | `loop` rows in the log |
 | 2026-12-28 | CI-red feed first reading: 12 gate catches, 1 also CI red, 1 CI green, 10 no data | Value audit s8 |
-| 2026-12-28 | #111 open (head 65c4a55b, BLOCKED: `ci-windows` pending at read time); #110 closed (same title) | GitHub PR |
+| 2026-12-28 | **#111 merged** 22:07:35Z (eda4d5ee): BOM-safe config, join dogfood, `pnpm check:all`; CLI source 0.88.1. Build step 2 done. #110 closed (same title) | GitHub PR; `packages/cli/package.json` |
 | 2026-12-28 | This spec written; build step 1 PR opened | This PR |
 
 ## 8. Open items needing the owner
 
 | # | Item | Recommendation | If ignored |
 |---|---|---|---|
-| 1 | Release yes for v0.88.x (join + patterns + #111) | Yes, as one batch after #111 merges | No consumer can use `join` or `patterns`; steps 4-8 wait |
+| 1 | Release yes for v0.88.x (join + patterns + #111) | Yes, as one batch (#111 merged; source is 0.88.1) | No consumer can use `join` or `patterns`; steps 4-8 wait |
 | 2 | Add the Playbook repo to the Claude-side PR-gate repo set | Yes | Playbook PRs skip the pre-flight gate the other 4 repos get |
 | 3 | Pending learning items: 4 draft lessons, 2 Mazer memory rules, 1 Mazer improvement candidate (re-raised +4 events) | Review in one sitting; decline what the engine already covers | They stay propose-only forever; no harm beyond clutter |
 | 4 | 2027-01-08: keep or freeze ask/explain/doctor/query/graph and the promotion machinery | Freeze anything with 0 organic runs; then cut in step 10 | The unused surface keeps costing review and CI time |
 | 5 | Memory-home split in 2.2 (log + reminders live; doctrine = promoted cross-repo only; ATLAS Engineering Memory = enforcement) | Accept as written | Three homes keep overlapping with no stated relationship |
 
-Not owner items: the ledger row "make ci-windows a required check?" is resolved (required live, rule met by #104-#106); it should be closed in the ledger.
+| 6 | `ci-windows` is already required in ruleset `main-governance` (27286520, verified live 2026-12-28), but the owner's 2026-12-28 ledger note says it should become required only after 3 more clean first-run PRs (UNVERIFIED conflict: whether #104-#106 were meant to count as those 3) | Keep it required; #104-#106 and #111 passed it | If removed, Windows-only breaks reach main unblocked again |
 
 ## 9. Keeping this spec current
 
@@ -240,4 +240,4 @@ Not owner items: the ledger row "make ci-windows a required check?" is resolved 
 - New plans go into this file. A separate plan doc for Playbook is a conflict; add it to section 6 instead.
 - Numbers (rows, rates, catches) carry the date read; re-read before quoting them in a report.
 
-UNVERIFIED in this spec: consumer pin files (PR titles only); Mazer #953 failing check; Web `ci.yml` verify step gap; MCP call counts; organic CLI use before 2026-12-25; Creation OS owner receipt (2026-07-16).
+UNVERIFIED in this spec: consumer pin files (PR titles only); Web `ci.yml` verify step gap; MCP call counts; organic CLI use before 2026-12-25; Creation OS owner receipt (2026-07-16).
