@@ -1,5 +1,7 @@
 # ATLAS, CORTEX, Playbook, and Codex
 
+> Current Playbook state (pins, pieces, build order) lives in [../PLAYBOOK_SPEC.md](../PLAYBOOK_SPEC.md) (2026-12-28); its status updates below are history. The boundary contract in this doc still holds.
+
 This document defines the clean integration boundary between the stack root, the future orchestration substrate, the repo-governance layer, and the session executor.
 
 It is intentionally interface-first. It does not create a new orchestration system.
