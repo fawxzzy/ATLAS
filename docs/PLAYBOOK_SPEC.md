@@ -171,9 +171,9 @@ One PR each, merged only when every required check is green on the exact head. H
 | 2 | DONE: #111 merged 2026-12-28 (eda4d5ee): BOM-safe config, join dogfood, `pnpm check:all` | playbook | All 5 required checks green on the exact head, incl. `ci-windows` | - |
 | 3 | Release v0.88.x (join + patterns + #111) as one batch | playbook | Release asset + SHA-256 published; `playbook patterns --help` works from the tarball | Release yes |
 | 4 | Re-pin the 4 consumers to that release and run `playbook join --write` (one PR per repo) | ATLAS, Mazer, Fitness, Web | Consumer CI green; `playbook join --check` exits 0 | - |
-| 5 | One engine: shared fixture parity test, then the Claude side calls `playbook patterns --json` | playbook + Claude side | Same fixture gives identical clusters and judge output in both | - |
-| 6 | Feed patterns to agents: top 3 per repo into lane-worker / reviewer briefs and the agent-entry block | Claude side, playbook | A dispatched brief contains the line; drift test fails if removed | - |
-| 7 | Emit the missing structured rows: `pr-merged` (on merge), review findings, emulation receipts; judge on structured sources only | Claude side | Rows present after the next merge; judge uses the `pr-merged` denominator | - |
+| 5 | PART 1 DONE: #112 merged 2026-12-28 (81cd3d93), shared-fixture parity proven. PART 2 WAITS on step 3: the Claude side calls the released `playbook patterns --json` | playbook + Claude side | Same fixture gives identical clusters and judge output in both | - |
+| 6 | DONE on the Claude side 2026-12-28: `work-events.mjs agent-brief` block in the lane-worker, reviewer and project-batch briefs, drift test. Agent-entry block: not wired (decide at step 4) | Claude side, playbook | A dispatched brief contains the line; drift test fails if removed | - |
+| 7 | DONE on the Claude side 2026-12-28: `pr-merged` rows (pr-watch merge, feed, `work-events.mjs merged`), review verdict/finding rows, emulation-run rows; judge uses the `pr-merged` denominator | Claude side | Rows present after the next merge; judge uses the `pr-merged` denominator | - |
 | 8 | Mazer emulation harness + manifest + receipts; opt in to `requireEmulationHarness` / `requireReceipt`; then Fitness, then Web | Mazer, Fitness, Web | Verify fails with no receipt and passes with a fresh one | - |
 | 9 | Re-measure on 2027-01-08: gate (90% rule), learning loop (renews vs expiries), ask/explain/doctor/query (organic runs) | ATLAS (this spec) | Numbers recorded in section 7; keep/freeze decision in section 8 | Owner decision |
 | 10 | Cut: legacy pattern/learning/promotion surfaces (piece 22), committed cli-wrapper copy (26), unused commands per step 9, MCP trim (25) | playbook | Verify + tests green; command count before/after recorded | - |
@@ -219,6 +219,9 @@ Newest last. Only verified facts; times are UTC.
 | 2026-12-28 | CI-red feed first reading: 12 gate catches, 1 also CI red, 1 CI green, 10 no data | Value audit s8 |
 | 2026-12-28 | **#111 merged** 22:07:35Z (eda4d5ee): BOM-safe config, join dogfood, `pnpm check:all`; CLI source 0.88.1. Build step 2 done. #110 closed (same title) | GitHub PR; `packages/cli/package.json` |
 | 2026-12-28 | This spec written; build step 1 PR opened | This PR |
+| 2026-12-28 | **#112 merged** 23:37:32Z (81cd3d93), reviewer PASS, 15 of 15 checks on the exact head: engine bookkeeping equals the Claude lib `isInfo`; shared parity fixture covers every bookkeeping kind. Build step 5 part 1 done. Known gap: the lib does not yet treat `change-admitted` as bookkeeping (the engine skips it) | GitHub PR #112; parity script PASS (6 cluster cases, 16 judgements) |
+| 2026-12-28 | Build steps 6 and 7 done on the Claude side: top-patterns line in lane-worker, reviewer and project-batch briefs (drift test), `pr-merged` / review / emulation rows; first `pr-merged` row for playbook#112 written; 40 of 40 tests pass | `work-events-step67.test.mjs`, `brief-block.test.mjs`, `work-events.test.mjs`; log row `pr:playbook#112` |
+| 2026-12-28 | Main CI failures at 21:02Z after the 0.86.0 re-pin merges: Fitness `All tests` (run 52384962669) and Web `E2E webkit account-portal` (run 52384976573); both passed on their PRs. Fitness: fixed by fitness#337 (retry transient schema fetch failures), merged 2026-12-29T02:07Z, main run on #337 green. Web: later main runs (#271, #272) green; failure-artifact upload added in Web#273 (open) to catch a recurrence | GitHub runs |
 
 ## 8. Open items needing the owner
 
