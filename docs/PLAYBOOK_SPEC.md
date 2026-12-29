@@ -37,9 +37,9 @@ Show a working, measured loop (data in, pattern found, change made, result check
 | Re-read every existing source once (idempotent) | `node ~/.claude/scripts/work-events.mjs backfill [--gh]` | Claude |
 | Judge every tier-1 reminder (writes `loop-result` rows, never edits the reminder store) | `node ~/.claude/scripts/work-events.mjs judge [--dry]` | Claude |
 | The session-brief line | `node ~/.claude/scripts/work-events.mjs brief [--repo R]` | Claude |
-| Same engine from the product (source 0.88.x, unreleased) | `playbook patterns [--events F] [--days 60] [--repo R] [--now ISO] [--judge] [--json]` | Playbook |
+| Same engine from the product (released in v0.90.0) | `playbook patterns [--events F] [--days 60] [--repo R] [--now ISO] [--judge] [--json]` | Playbook |
 | Repo gate | the repo's pinned `playbook verify` (each repo's bridge script) | Playbook |
-| Join a repo (source 0.87.0+, unreleased) | `playbook join [--write | --check] [--json]` | Playbook |
+| Join a repo (released in v0.90.0) | `playbook join [--write | --check] [--json]` | Playbook |
 
 Kill switches: `WORK_EVENTS_OFF=1` (no log writes), `PR_WATCH_NO_CI_FEED=1` (no CI-red rows; used by tests to stop log pollution).
 
@@ -91,7 +91,7 @@ Boundary rules kept: no silent Playbook promotion; a Playbook plan never becomes
 | Mazer | v0.86.0 | Re-pin PR #956 merged 2026-12-28 (title; pin file not re-read) | Bridge script + pinned tarball + `playbook:verify` + one blocking CI job; Claude-side local gates blocking at merge since 2026-12-27 | Emulation harness not built |
 | Fitness | v0.86.0 | Re-pin PR #336 merged 2026-12-28 (title) | Primary pilot: `scripts/playbook-runtime.mjs` + CI job | No emulation harness |
 | FawxzzyWeb | v0.86.0 | Re-pin PR #272 merged 2026-12-28 (title) | Bridge + pinned tarball; board owner-only | No harness; verify step in `ci.yml` flagged missing by the 12-28 audit (UNVERIFIED) |
-| Playbook itself | source 0.88.1 (unreleased) | `packages/cli/package.json` on `origin/main` eda4d5ee (#111) | CI `ci`, `verify`, `demo-validate`, `security-program`, `ci-windows` (all required, ruleset `main-governance` 27286520, read live 2026-12-28); dogfoods `join` since #111 | Not in the Claude-side PR-gate repo set (owner decision) |
+| Playbook itself | source 0.88.1 on 2026-12-28; released as v0.90.0 on 2026-12-29 | `packages/cli/package.json` on `origin/main` eda4d5ee (#111) | CI `ci`, `verify`, `demo-validate`, `security-program`, `ci-windows` (all required, ruleset `main-governance` 27286520, read live 2026-12-28); dogfoods `join` since #111 | Not in the Claude-side PR-gate repo set (owner decision) |
 
 ### 3.2 What each repo feeds the engine
 Every repo id above (`mazer`, `fitness`, `web`, `atlas`, `playbook`, plus `global`) already has rows in the work-event log: mazer 469, fitness 364, playbook 279, global 200, web 174, atlas 157 (1,643 rows on 2026-12-28).
@@ -125,13 +125,13 @@ Status: built+used / built+unused / not built. Decision: keep / cut / build next
 | 7 | CI-red feed (`pr-watch.mjs` ci-first-red rows, `pr-gate stats` "Gate vs CI", `ci-red-backfill.mjs`) | value audit s5 | built+used | keep | First reading 2026-12-28: 12 catches, 1 CI red, 1 CI green, 10 no data |
 | 8 | `work-event.v1` contract | PATTERN_ENGINE.md (#109) | built+used | keep | Claude-side log rows all carry `schema: work-event.v1` |
 | 9 | Claude-side work-event writer + `patterns` / `judge` / `brief` | `~/.claude/scripts/work-events.mjs` | built+used | keep | 1,643 rows, 10 input sources + `loop`, 6 repo ids |
-| 10 | Playbook CLI `playbook patterns [--judge]` | PATTERN_ENGINE.md (#109) | built+unused | build next (release, then one engine) | Source 0.88.x only; no consumer pin includes it |
+| 10 | Playbook CLI `playbook patterns [--judge]` | PATTERN_ENGINE.md (#109) | built+used | done 2026-12-29 (released v0.90.0; step 5 part 2) | Claude-side `work-events` `patterns` / `judge` / `brief` run on the pinned 0.90.0 CLI |
 | 11 | Session-brief pattern line | `~/.claude/boot.js` | built+used | keep | Boot brief shows top 3 classes per repo |
 | 12 | Tier-1 auto-pattern reminders + judge | `reminders.cjs` | built+used | keep | 3 `loop-result` rows, 1 baseline row |
 | 13 | `topPatternsForBrief` into agent briefs | PATTERN_ENGINE.md | built+unused | build next | Not referenced by lane-worker or brief templates |
 | 14 | `pr-merged` / `pr-opened` rows | PATTERN_ENGINE.md | not built | build next | 0 rows of either kind in the log |
 | 15 | Review findings as work events (`reviewer-agent` source) | `agents/reviewer.md` | built+unused | build next (make it fire) | 0 rows from that source |
-| 16 | `playbook join` + `requireAgentEntry` | AGENT_ENTRY.md, commands/join.md (#108) | built+unused | build next (release + consumer join) | Source 0.87.0+; dogfooded in the Playbook repo by #111 (merged); no consumer pin includes it |
+| 16 | `playbook join` + `requireAgentEntry` | AGENT_ENTRY.md, commands/join.md (#108) | built+used | done 2026-12-29 (v0.90.0, all 4 consumers joined) | Released in v0.90.0; dogfooded in the Playbook repo by #111; consumers: ATLAS #250, Mazer #961, Web #279, Fitness #341 |
 | 17 | `requireEmulationHarness` (7 device categories) | #105, v0.85.0 | built+unused | build next (Mazer first) | 0 repos opted in |
 | 18 | `emulation-receipt.v1` + `requireReceipt` + writer | #106, v0.86.0 | built+unused | build next | No harness exists in any consumer |
 | 19 | Mazer / Fitness / Web emulation harnesses | ledger 2026-12-28 (standing rule) | not built | build next (Mazer first) | Ledger "Mazer harness is not built; Fitness and Web have none" |
@@ -142,7 +142,7 @@ Status: built+used / built+unused / not built. Decision: keep / cut / build next
 | 24 | Weekly digest / scoreboard / due readings | WIRING | built+used | keep | Digest 2026-12-28 generated |
 | 25 | MCP `playbook_run` / `playbook_digest` | WIRING | built+used (light) | trim | Call counts UNVERIFIED |
 | 26 | Committed cli-wrapper runtime copy (~28.5k lines) | value audit s5 | built (unwanted) | cut | Value audit 2026-12-28 |
-| 27 | Per-change releases | 12-24 review gap 6 | built+used | cut (batch releases) | Tags v0.76.0 .. v0.86.0; 0.87/0.88 unreleased |
+| 27 | Per-change releases | 12-24 review gap 6 | built+used | cut (batch releases) | Tags v0.76.0 .. v0.86.0; 0.87/0.88 source released as part of v0.90.0 (2026-12-29) |
 | 28 | Pattern graph / attractor score / Zettelkasten / RUN_CYCLE / LEARNING_STATE / Failure Intelligence | docs/contracts (Playbook repo) | not built (contracts only) | cut, superseded by #8-#12 | PATTERN_ENGINE.md replaces them |
 | 29 | KnowledgeCandidate v2 -> `knowledge atlas-admit` | Playbook PR #25 | built+unused | cut | Consumer proof fails untrusted at newer heads |
 | 30 | Doctrine adoption registry | ATLAS-PLAYBOOK-DOCTRINE-ADOPTION.json | built+unused | keep frozen | Verified vs Playbook 952b63aa, 20/20 (2026-07-13); not refreshed |
@@ -169,12 +169,12 @@ One PR each, merged only when every required check is green on the exact head. H
 |---|---|---|---|---|
 | 1 | This spec + pointers in `AGENTS.md` and the two conflicting docs | ATLAS | Playbook verify (pinned) + owner-export check green | - |
 | 2 | DONE: #111 merged 2026-12-28 (eda4d5ee): BOM-safe config, join dogfood, `pnpm check:all` | playbook | All 5 required checks green on the exact head, incl. `ci-windows` | - |
-| 3 | Release v0.88.x (join + patterns + #111) as one batch | playbook | Release asset + SHA-256 published; `playbook patterns --help` works from the tarball | Release yes |
-| 4 | Re-pin the 4 consumers to that release and run `playbook join --write` (one PR per repo) | ATLAS, Mazer, Fitness, Web | Consumer CI green; `playbook join --check` exits 0 | - |
+| 3 | DONE: released as v0.90.0 (published 2026-12-29T09:03:41Z, asset `playbook-cli-0.90.0.tgz`) instead of v0.88.x; join + patterns + #111 included. Release asset + SHA-256 published; `playbook patterns --help` works from the tarball | playbook | Release asset + SHA-256 published; `playbook patterns --help` works from the tarball | Release yes |
+| 4 | DONE 2026-12-29: all 4 consumers on v0.90.0 with the generated `PLAYBOOK:AGENT_ENTRY` block and `requireAgentEntry`: ATLAS (#250 re-pin), Mazer #961 (af41453f), Web #279 (cf768265), Fitness #341 (0ebe1ae0, plus a null-safe fix for the emulation harness). Mazer, Web and Fitness run `join --check` inside their existing CI job and dropped the extra generated `playbook-verify.yml` (no new required-check name); ATLAS keeps the generated `playbook-verify.yml` | ATLAS, Mazer, Fitness, Web | Consumer CI green; `playbook join --check` exits 0 | - |
 | 5 | PART 1 DONE: #112 merged 2026-12-28 (81cd3d93), shared-fixture parity proven. PART 2 DONE 2026-12-29: work-events `patterns`/`judge`/`brief` run on the released Playbook CLI 0.90.0 (sha256 pinned), 25 tests incl. 11 parity tests (ATLAS #250 re-pin) | playbook + Claude side | Same fixture gives identical clusters and judge output in both | - |
 | 6 | DONE on the Claude side 2026-12-28: `work-events.mjs agent-brief` block in the lane-worker, reviewer and project-batch briefs, drift test. Agent-entry block: not wired (decide at step 4) | Claude side, playbook | A dispatched brief contains the line; drift test fails if removed | - |
 | 7 | DONE on the Claude side 2026-12-28: `pr-merged` rows (pr-watch merge, feed, `work-events.mjs merged`), review verdict/finding rows, emulation-run rows; judge uses the `pr-merged` denominator | Claude side | Rows present after the next merge; judge uses the `pr-merged` denominator | - |
-| 8 | MAZER DONE: mazer#957 merged 2026-12-29 (edbd1c41), opted in, CI runs the harness then verify. Fitness and Web remain. Mazer emulation harness + manifest + receipts; opt in to `requireEmulationHarness` / `requireReceipt`; then Fitness, then Web | Mazer, Fitness, Web | Verify fails with no receipt and passes with a fresh one | - |
+| 8 | DONE 2026-12-29 in all three: Mazer #957 (edbd1c41), Fitness #338 (77b17ff3), Web #274 (61ef2ca3) each added the emulation harness, manifest and receipt and opted in to `requireEmulationHarness` / `requireReceipt`; CI runs the harness, then verify. Seen the same day: Fitness `pr-gate` failed `receipt-stale` / `receipt-exit-status` on a stale or red receipt and passed on a fresh green one (head 5ad4e8b5) | Mazer, Fitness, Web | Verify fails with no receipt and passes with a fresh one | - |
 | 9 | Re-measure on 2027-01-08: gate (90% rule), learning loop (renews vs expiries), ask/explain/doctor/query (organic runs) | ATLAS (this spec) | Numbers recorded in section 7; keep/freeze decision in section 8 | Owner decision |
 | 10 | Cut: legacy pattern/learning/promotion surfaces (piece 22), committed cli-wrapper copy (26), unused commands per step 9, MCP trim (25) | playbook | Verify + tests green; command count before/after recorded | - |
 
@@ -228,12 +228,16 @@ Newest last. Only verified facts; times are UTC.
 | 2026-12-29 | Deploys: Web portal built from e63f99e0 as `fawxzzyweb-32pmznks2`, 3 aliases moved; Fitness 82188e7d live as `fawxzzy-fitness-qvgm8kf0d`, `/api/app-version` buildId = 40-hex sha, account-check / p6d / p9 pass (p6d needed wait `load`, not `networkidle`). Rollbacks: Fitness alias back to `fawxzzy-fitness-f6psr27lc` (0c00bdfd); Web aliases back to `fawxzzyweb-mgaekq03o` | Deploy readbacks |
 | 2026-12-29 | Step 5 part 2 done: work-events `patterns` / `judge` / `brief` on released CLI 0.90.0 (sha256 pinned), 25 tests incl. 11 parity tests (ATLAS #250 re-pin to v0.90.0) | ATLAS #250 |
 | 2026-12-29 | Follow-ups noted: prepush typecheck should skip repos whose profile typecheck is null; run wake-module tests in CI; pr-gate / prepush should name the emulation-receipt requirement up front (Web worktrees fail first run with receipt-missing); p6d script trap (`networkidle`) | Lane notes |
+| 2026-12-29 | Emulation opt-in (step 8) done in all three: Fitness #338 (77b17ff3) and Web #274 (61ef2ca3) merged earlier the same day, Mazer #957 (edbd1c41) | GitHub commit history of `docs/emulation-harness.json` |
+| 2026-12-29 | **Step 4 done:** Web #279 merged (cf768265, 10/10 checks on ac9f3f52) and Fitness #341 merged (0ebe1ae0, 4/4 checks on 5ad4e8b5); with Mazer #961 and ATLAS #250 all 4 consumers have the agent-entry block, `requireAgentEntry` and v0.90.0. Release v0.90.0 (2026-12-29T09:03:41Z) closes step 3 | GitHub PRs; `gh release view v0.90.0` |
+| 2026-12-29 | Fitness #341 root cause: `scripts/emulation/run.mjs` read `document.body.innerText` without a null check, which under `next dev` page reloads showed as a false "stuck on Opening Fitness" fail plus an `innerText` pageerror and kept the local receipt red (3 local runs, a different victim each time). Fixed null-safe (2 lines); playthrough 60 pass, 0 fail, 0 console errors. One earlier local run also logged "Maximum update depth exceeded" in the session logger (webkit); it did not recur in 2 later runs and is UNVERIFIED and not fixed | Fitness #341; `pr-gate` logs |
+| 2026-12-29 | Follow-ups noted: `join --write` should skip the generated `playbook-verify.yml` when `ci.yml` already runs verify (Mazer, Web and Fitness each deleted it by hand); `wt-new.mjs` default worktree names should carry the project id (a Web lane's first name collided with a Mazer worktree) | Lane reports |
 
 ## 8. Open items needing the owner
 
 | # | Item | Recommendation | If ignored |
 |---|---|---|---|
-| 1 | Release yes for v0.88.x (join + patterns + #111) | Yes, as one batch (#111 merged; source is 0.88.1) | No consumer can use `join` or `patterns`; steps 4-8 wait |
+| 1 | DONE: release shipped as v0.90.0 (2026-12-29T09:03:41Z, `playbook-cli-0.90.0.tgz`); join + patterns + #111 included | - | - |
 | 2 | Add the Playbook repo to the Claude-side PR-gate repo set | Yes | Playbook PRs skip the pre-flight gate the other 4 repos get |
 | 3 | Pending learning items: 4 draft lessons, 2 Mazer memory rules, 1 Mazer improvement candidate (re-raised +4 events) | Review in one sitting; decline what the engine already covers | They stay propose-only forever; no harm beyond clutter |
 | 4 | 2027-01-08: keep or freeze ask/explain/doctor/query/graph and the promotion machinery | Freeze anything with 0 organic runs; then cut in step 10 | The unused surface keeps costing review and CI time |
