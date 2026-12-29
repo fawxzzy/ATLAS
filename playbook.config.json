@@ -44,7 +44,13 @@
           "regenerate": "python ops/atlas/project_board_owner_export.py"
         }
       ],
-      "requireTestRegistration": []
+      "requireTestRegistration": [],
+      "requireAgentEntry": [
+        {
+          "file": "AGENTS.md",
+          "command": "npx playbook"
+        }
+      ]
     }
   }
 }
