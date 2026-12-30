@@ -3,7 +3,11 @@
 ## Status
 Canonical standard for every NEW Fawxzzy app (adopted 2026-12-30). Existing apps (Fitness, Mazer, FawxzzyWeb, Finance) are the reference implementations; they move onto the shared code piece by piece, starting with what they would delete (see "Move into app-kit next").
 
-Origin (2026-12-30, owner request as relayed in the coordinating session's brief; the owner's typed words were not checked against the words index): write a reusable app blueprint with the patterns to keep, where each lives as shared code and what a new app must take; make it the standard for every new app in ATLAS and Playbook, with a Playbook lesson and a gate for the Finance miss (Finance did not reuse the other apps' patterns, such as the drop-down main menu), so a new app cannot count as built until it uses the shared shell and components. Shared code, not copies.
+Origin: the owner's work order of 2026-12-30, item 2, verbatim:
+
+> Write a reusable app blueprint from it: the patterns to keep, where each lives as shared code, and what a new app must take from it. Put it in ATLAS and Playbook as the standard for every new app, with a Playbook lesson and gate for this miss (Finance didn't reuse the other apps' patterns, like the drop-down main menu), so a new app can't count as built until it uses the shared shell and components. Shared code, not copies, per his reuse rule.
+
+The same work order describes "the drop-down menu for main tabs used in Fitness and Mazer"; the code shows Fitness replaced its drop-down with a bottom tab bar on 2026-11-26 (area 1), which is why the main nav is recorded below as an open owner decision.
 
 ## The rule
 A new app is not built until it uses the shared shell and components from `@fawxzzy/app-kit`, imported at a pinned tag. Shared code, not copies: when the kit does not have a piece yet, the piece moves into the kit first and the app imports it. A second hand-copied version, a "port of Fitness's" file or a parity test that pins two copies together does not count.
