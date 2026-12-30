@@ -172,11 +172,28 @@ One PR each, merged only when every required check is green on the exact head. H
 | 3 | DONE: released as v0.90.0 (published 2026-12-29T09:03:41Z, asset `playbook-cli-0.90.0.tgz`) instead of v0.88.x; join + patterns + #111 included. Release asset + SHA-256 published; `playbook patterns --help` works from the tarball | playbook | Release asset + SHA-256 published; `playbook patterns --help` works from the tarball | Release yes |
 | 4 | DONE 2026-12-29: all 4 consumers on v0.90.0 with the generated `PLAYBOOK:AGENT_ENTRY` block and `requireAgentEntry`: ATLAS (#250 re-pin), Mazer #961 (af41453f), Web #279 (cf768265), Fitness #341 (0ebe1ae0, plus a null-safe fix for the emulation harness). Mazer, Web and Fitness run `join --check` inside their existing CI job and dropped the extra generated `playbook-verify.yml` (no new required-check name); ATLAS keeps the generated `playbook-verify.yml` | ATLAS, Mazer, Fitness, Web | Consumer CI green; `playbook join --check` exits 0 | - |
 | 5 | PART 1 DONE: #112 merged 2026-12-28 (81cd3d93), shared-fixture parity proven. PART 2 DONE 2026-12-29: work-events `patterns`/`judge`/`brief` run on the released Playbook CLI 0.90.0 (sha256 pinned), 25 tests incl. 11 parity tests (ATLAS #250 re-pin) | playbook + Claude side | Same fixture gives identical clusters and judge output in both | - |
-| 6 | DONE on the Claude side 2026-12-28: `work-events.mjs agent-brief` block in the lane-worker, reviewer and project-batch briefs, drift test. Agent-entry block: not wired (decide at step 4) | Claude side, playbook | A dispatched brief contains the line; drift test fails if removed | - |
+| 6 | DONE on the Claude side 2026-12-28: `work-events.mjs agent-brief` block in the lane-worker, reviewer and project-batch briefs, drift test. Agent-entry block: lives in each consumer's `AGENTS.md` (step 4, done 2026-12-29); see 5.1 | Claude side, playbook | A dispatched brief contains the line; drift test fails if removed | - |
 | 7 | DONE on the Claude side 2026-12-28: `pr-merged` rows (pr-watch merge, feed, `work-events.mjs merged`), review verdict/finding rows, emulation-run rows; judge uses the `pr-merged` denominator | Claude side | Rows present after the next merge; judge uses the `pr-merged` denominator | - |
 | 8 | DONE 2026-12-29 in all three: Mazer #957 (edbd1c41), Fitness #338 (77b17ff3), Web #274 (61ef2ca3) each added the emulation harness, manifest and receipt and opted in to `requireEmulationHarness` / `requireReceipt`; CI runs the harness, then verify. Seen the same day: Fitness `pr-gate` failed `receipt-stale` / `receipt-exit-status` on a stale or red receipt and passed on a fresh green one (head 5ad4e8b5) | Mazer, Fitness, Web | Verify fails with no receipt and passes with a fresh one | - |
 | 9 | Re-measure on 2027-01-08: gate (90% rule), learning loop (renews vs expiries), ask/explain/doctor/query (organic runs) | ATLAS (this spec) | Numbers recorded in section 7; keep/freeze decision in section 8 | Owner decision |
 | 10 | Cut: legacy pattern/learning/promotion surfaces (piece 22), committed cli-wrapper copy (26), unused commands per step 9, MCP trim (25) | playbook | Verify + tests green; command count before/after recorded | - |
+
+### 5.1 Final status (read 2026-12-30)
+
+| Step | State | Evidence |
+|---|---|---|
+| 1 | Done | #246 (this spec) |
+| 2 | Done | Playbook #111 (eda4d5ee) |
+| 3 | Done | Release v0.90.0 (2026-12-29T09:03:41Z) |
+| 4 | Done | Mazer #961, Web #279, Fitness #341, ATLAS #250; join follow-up: Playbook #117 (`join --write` skips the generated `playbook-verify.yml` when `ci.yml` already runs verify) |
+| 5 | Done (both parts) | Playbook #112; ATLAS #250 |
+| 6 | Done | Lane-worker, reviewer and project-batch briefs carry the `work-events.mjs agent-brief` line; drift tests 26/26 pass; removing the line turns the test red (mutation checked 2026-12-30). The agent-entry block itself lives in each consumer's `AGENTS.md` (step 4) |
+| 7 | Done | Claude side, 2026-12-28 |
+| 8 | Done | Mazer #957, Fitness #338, Web #274 |
+| 9 | Not done: dated 2027-01-08 | Re-measure is scheduled for that date; the decision in section 8 item 4 stays with the owner |
+| 10 | Not done: waits on step 9 | Cuts follow the step 9 keep/freeze decision |
+
+Verdict: build steps 1-8 are done and evidenced; steps 9 and 10 are dated work (2027-01-08) that need the owner's keep/freeze decision.
 
 ## 6. Superseded docs and plans
 
@@ -232,6 +249,10 @@ Newest last. Only verified facts; times are UTC.
 | 2026-12-29 | **Step 4 done:** Web #279 merged (cf768265, 10/10 checks on ac9f3f52) and Fitness #341 merged (0ebe1ae0, 4/4 checks on 5ad4e8b5); with Mazer #961 and ATLAS #250 all 4 consumers have the agent-entry block, `requireAgentEntry` and v0.90.0. Release v0.90.0 (2026-12-29T09:03:41Z) closes step 3 | GitHub PRs; `gh release view v0.90.0` |
 | 2026-12-29 | Fitness #341 root cause: `scripts/emulation/run.mjs` read `document.body.innerText` without a null check, which under `next dev` page reloads showed as a false "stuck on Opening Fitness" fail plus an `innerText` pageerror and kept the local receipt red (3 local runs, a different victim each time). Fixed null-safe (2 lines); playthrough 60 pass, 0 fail, 0 console errors. One earlier local run also logged "Maximum update depth exceeded" in the session logger (webkit); it did not recur in 2 later runs and is UNVERIFIED and not fixed | Fitness #341; `pr-gate` logs |
 | 2026-12-29 | Follow-ups noted: `join --write` should skip the generated `playbook-verify.yml` when `ci.yml` already runs verify (Mazer, Web and Fitness each deleted it by hand); `wt-new.mjs` default worktree names should carry the project id (a Web lane's first name collided with a Mazer worktree) | Lane reports |
+| 2026-12-30 | Playbook #116 merged (e16e5584, 15/15 checks): the four #113 P3 fixes in `core-reuse-check` (justification shadowing, expiry cap, rename note, is-main filter). Playbook #117 merged (89a2ca59 on head 65633169, 15/15 checks; independent reviewer PASS after two HOLDs): `join --write` skips the generated `playbook-verify.yml` when `ci.yml` runs verify. Playbook #118 merged (0893c81c on head 7acbdbfe): the receipt-missing fix text names `playthrough.command` from the manifest | GitHub PRs |
+| 2026-12-30 | Pin-consistency test (runtime script vs every CI workflow) merged in all six consumers: Mazer #965, ATLAS #253, Finance #21, app-kit #2, Fitness #343, Web #287 | GitHub PRs |
+| 2026-12-30 | Fitness #342 merged (main a07ec0b6): session-logger report callbacks held in refs, fixing the "Maximum update depth exceeded" UNVERIFIED item of 2026-12-29. Deployed unaliased (`dpl_BC7BnckZEtyRViFV35GdUYwkmwNu`), `buildId` readback a07ec0b6, alias moved | GitHub PR; deploy readback |
+| 2026-12-30 | Claude side: `wt-new.mjs` default worktree dir now carries the project id (closes the 2026-12-29 collision follow-up); copied-code audit follow-ups (Mazer `coreReuse` config, Nat1-Games icons, socials-os scripts, DiscordOS chained scripts, lifeline helper, vendored `playbook-runtime.mjs` drift check) are listed and not started | Ledger 2026-12-29; `wt-new.test.mjs` 15/15 |
 
 ## 8. Open items needing the owner
 
