@@ -14,8 +14,8 @@ A new app is not built until it uses the shared shell and components from `@fawx
 
 Enforcement (house tooling, not a Playbook rule):
 - Gate **G41** in the `new-app-setup` skill, live tier: an app cannot reach rung 2 ("live (emulated)") while G41 is not OK.
-- Scan: `new-app-proof.mjs reuse <app-dir> --ref <other app dir>... --kit <app-kit dir> [--json]` (exit 0 OK, 2 FAIL). It fails when:
-  1. `@fawxzzy/app-kit` is not a dependency pinned at a git tag (`github:fawxzzy/fawxzzy-app-kit#vX.Y.Z`), or the lockfile does not resolve it to a commit sha;
+- Scan: `new-app-proof.mjs reuse <app-dir> --ref <other app dir>... --kit <app-kit dir> [--json]` (exit 0 OK, 2 FAIL, 1 bad input). It fails when:
+  1. `@fawxzzy/app-kit` is not a dependency pinned at a git tag (`github:fawxzzy/fawxzzy-app-kit#vX.Y.Z`), or `package-lock.json` does not resolve it to a commit sha (a missing `package-lock.json` is a warning; checklist step 1 still requires the lockfile);
   2. non-test source has no value import of a kit module the kit ships today: `layout` (shell), `theme`, `install`, `auth` (apps with accounts), and the main nav does not come from the kit (`app-kit/nav` import or markup on the kit `fx-dock` class);
   3. a source comment says the file is a port or copy of another app ("port of Mazer's", "The words are Fitness's", "Same policy as Fitness's");
   4. a code file is byte-identical (CRLF normalised, over 250 bytes) to a file in a reference app or in the kit (vendored tooling such as `playbook-runtime.mjs` is a warning only).
@@ -60,7 +60,7 @@ Each row: the pattern to keep, the reference implementation (`repo:path`), where
 ### 1. Main navigation: OPEN DECISION (owner)
 Facts:
 - Mazer: header drop-down. One three-line button in the header trailing slot turns into an X and drops a glass panel (rows Profile, Leaderboard, Settings, Help, Mail; Guide and Sound as header chips; panel width 216, rows 44, radius 10). Drawn on the Phaser canvas, not DOM: `mazer:src/legacy-runtime/legacyMenuDropdown.ts`, rows `legacyMenuRows.ts`, controller `src/render/menuDropdownButtons.ts`. Owner pick "Menu A: Dropdown panel" (2026-11-19).
-- Fitness: bottom tab bar of 4 (Today, Routines, History, Settings): `fawxzzy-fitness:src/lib/app-tabs.ts:11-16`, `src/components/AppTabBar.tsx`, mounted `src/app/layout.tsx:167`. Fitness HAD a header drop-down (44px hamburger, 176px panel) and replaced it on 2026-11-26, commit `0a73128f4` "feat(nav): bottom tab bar replaces the app menu" (owner decision; old code recoverable with `git show 0a73128f4^:src/components/AppNav.tsx`).
+- Fitness: bottom tab bar of 4 (Today, Routines, History, Settings): `fawxzzy-fitness:src/lib/app-tabs.ts:11-16`, `src/components/AppTabBar.tsx`, mounted `src/app/layout.tsx:167`. Fitness HAD a header drop-down (44px hamburger, 176px panel) and replaced it on 2026-11-26, commit `0a73128f4` "feat(nav): bottom tab bar replaces the app menu" (an owner decision per the house notes, not stated in the commit; old code recoverable with `git show 0a73128f4^:src/components/AppNav.tsx`).
 - Finance: bottom dock of 5 on the kit class: `fawxzzy-finance:src/shell/AppShell.tsx:39-46` (`<nav className="fx-dock">`), tabs `src/shell/routes.tsx:30-36`.
 - FawxzzyWeb: top pill link bar (a site, not an installed app): `FawxzzyWeb:src/components/site/site-nav.tsx`.
 - No shared main-nav code exists anywhere.
