@@ -190,10 +190,10 @@ One PR each, merged only when every required check is green on the exact head. H
 | 6 | Done | Lane-worker, reviewer and project-batch briefs carry the `work-events.mjs agent-brief` line; drift tests 26/26 pass; removing the line turns the test red (mutation checked 2026-12-30). The agent-entry block itself lives in each consumer's `AGENTS.md` (step 4) |
 | 7 | Done | Claude side, 2026-12-28 |
 | 8 | Done | Mazer #957, Fitness #338, Web #274 |
-| 9 | Not done: dated 2027-01-08 | Re-measure is scheduled for that date; the decision in section 8 item 4 stays with the owner |
-| 10 | Not done: waits on step 9 | Cuts follow the step 9 keep/freeze decision |
+| 9 | Not done: dated 2027-01-08. Automated: scheduled reading `step9-remeasure-decide` (R9, act mode, 60 min) is registered for 2027-01-08 and rehearsed end to end on 2026-12-30 (scratch store, real runner, exit 0). It re-measures, decides every freeze or cut only by `step9-10-rules.json` (UNKNOWN or missing input = hold), applies the gate switch and recorded freezes, and opens and merges the docs-only spec PR | Dated work: it cannot run before 2027-01-08. The keep/freeze rules were set by the owner in advance; section 8 item 4 is the rule set, not a manual step |
+| 10 | Not done: runs after step 9 on 2027-01-08. Automated: scheduled reading `step10-cuts` (R10, act mode, 145 min) carries out each cut R9 decided (one lane-worker per cut, reviewer PASS, merge on a green exact head), recounts CLI commands and opens and merges the second docs PR; no decision file = hold and re-read | Dated work. Release, tag and publish stay with the owner as one ledger line |
 
-Verdict: build steps 1-8 are done and evidenced; steps 9 and 10 are dated work (2027-01-08) that need the owner's keep/freeze decision.
+Verdict: build steps 1-8 are done and evidenced. Steps 9 and 10 are not done because their date (2027-01-08) has not come; the 2027-01-08 scheduled run now does both on its own (re-measure, then the cuts or freezes it decides), with holds instead of guesses. Not yet proven live: only the isolated 2026-12-30 rehearsal and dry run exist.
 
 ## 6. Superseded docs and plans
 
