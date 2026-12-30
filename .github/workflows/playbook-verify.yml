@@ -36,6 +36,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Pin consistency (runtime script and this workflow name the same Playbook release)
+        run: node --test tests/playbook_pin_consistency.test.mjs
+
       - name: Acquire Playbook runtime from the canonical official distribution
         run: node ops/scripts/playbook/playbook-runtime.mjs --install-official-fallback
 
